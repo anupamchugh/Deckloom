@@ -95,6 +95,11 @@ Only one view per ID is drawn at a time. That keeps exactly one source for each 
 
 - **VoiceOver:** the stack and the opened deck are adjustable, so swiping up or down moves between cards, and the value reads "Card 2 of 5". The stack has an Open action. The pile is a button labelled with its card count and offers the caller's actions. The opened card and the opened deck are modal and close with the escape gesture (two-finger scrub). The tap zones are hidden from VoiceOver, and the caller's accessory buttons stay reachable.
 - **Reduce Motion:** the stack, fan and open animations are turned off. The pile and deck cross-fade (0.2 s) instead of flying, because `matchedGeometryEffect` is turned off.
+- **Reduce Transparency & Liquid Glass:** `DeckloomHandPinchBadge` and `.deckloomGlassSurface(in:)` use Liquid Glass on iOS 26 / macOS 26 (falling back to `.ultraThinMaterial` on earlier OS versions and visionOS), and switch to an opaque high-contrast surface when Reduce Transparency is enabled.
+
+## Hands-free air-pinch (Vision)
+
+`DeckloomPinchGestureRecognizer` classifies thumb-to-fingertip air pinches into `DeckloomPinchAction` values (index → `.swipeNext`, middle → `.swipePrevious`, ring → `.fanDeck`, little → `.openTopCard`) with configurable distance threshold, confidence floor, and debounce cooldown. Pass a `VNImageRequestHandler` or `CVPixelBuffer` on platforms with Vision, or feed `DeckloomHandPose` landmarks directly for deterministic testing, then apply the action to your caller-owned state with `DeckloomHandPinchController.apply(_:ids:selection:isFanned:opened:)`.
 
 ## Design note: Instagram Instants
 
@@ -111,7 +116,7 @@ Drag-to-reorder: iOS 27's `reorderable()` would need an iOS 27 availability bran
 
 ## Platforms and checks
 
-iOS 17+, macOS 14+, visionOS 1+ (haptics need visionOS 26). Run `swift test` to check snapping, drag direction, selection fallback, tap behavior, fan placement, which cards the pile shows, the selection when opening, the tap zones, the progress bars, the selection carrying through opening and closing, and the Reduce Motion path. The stack, fan and open modes were checked in Breakline on an iPhone 17 Pro simulator (iOS 27.2). The pile has only been compiled for macOS, iOS and visionOS; it has not been run in an app, with VoiceOver, or on a device.
+iOS 17+, macOS 14+, visionOS 1+ (haptics need visionOS 26). Run `swift test` to check snapping, drag direction, selection fallback, tap behavior, fan placement, which cards the pile shows, the selection when opening, the tap zones, the progress bars, the selection carrying through opening and closing, the Reduce Motion / Reduce Transparency presentation paths, and hands-free 5-finger air-pinch classification and debounce cooldown. The stack, fan and open modes were checked in Breakline on an iPhone 17 Pro simulator (iOS 27.2). The pile and Vision camera air-pinch pipeline have not been run in a live app with VoiceOver or a camera feed yet.
 
 ## License
 
